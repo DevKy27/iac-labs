@@ -1,0 +1,17 @@
+// Configuration de PRÉCONSTRUCTION de l'image du cours (ADR-0007). Elle ne sert qu'à publier l'image sur GHCR :
+//   devcontainer build --workspace-folder . --config infra/devcontainer/devcontainer.json \
+//     --platform linux/amd64,linux/arm64 --image-name ghcr.io/othila-academy/iac-labs-devcontainer:<version> --push
+// (ou le workflow .github/workflows/devcontainer.yml). Elle vit hors de .devcontainer/ pour que VS Code ne propose
+// qu'une configuration. Le poste de l'étudiant ouvre .devcontainer/devcontainer.json, qui tire l'image publiée :
+// il ne construit rien et n'installe aucune feature à l'ouverture.
+{
+  "name": "iac-labs (préconstruction)",
+  "build": { "dockerfile": "Dockerfile" },
+  "features": {
+    // Le démon Docker de l'hôte : serveurs, bases et répartiteurs tournent à côté du devcontainer (ADR-0001).
+    // Installée ici, une fois, dans l'image publiée ; ses réglages d'exécution (montage du socket, point d'entrée)
+    // voyagent dans les métadonnées de l'image.
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3": { "moby": false }
+  },
+  "remoteUser": "vscode"
+}

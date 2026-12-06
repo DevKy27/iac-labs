@@ -1,0 +1,30 @@
+{
+  "name": "iac-labs",
+  // Image préconstruite et publiée (ADR-0007) : rien ne se construit ni ne s'installe sur le poste à l'ouverture.
+  // Recette de l'image : infra/devcontainer/.
+  "image": "ghcr.io/othila-academy/iac-labs-devcontainer:1.0.0",
+  "remoteUser": "vscode",
+  "remoteEnv": {
+    // Chemin du dépôt sur l'hôte : lu par « usine doctor » (dépôt posé sur le disque Windows). Aucune montée de fichiers.
+    "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}",
+    "PATH": "${containerWorkspaceFolder}/scripts:${containerEnv:PATH}"
+  },
+  // Seulement othila-lab (quelques centaines de Ko). Aucune image téléchargée ici : c'est le rôle de « usine pull ».
+  "postCreateCommand": "npm ci --no-audit --no-fund",
+  // Après un redémarrage du devcontainer, le réseau de l'usine existe peut-être déjà : on s'y rattache.
+  "postStartCommand": "scripts/usine attach",
+  "hostRequirements": { "cpus": 4, "memory": "8gb" },
+  "customizations": {
+    "vscode": {
+      // Quatre extensions, pas une de plus : chacune se télécharge à la première ouverture (ADR-0007).
+      // Le signe moins refuse celle qu'ajoute la feature docker-outside-of-docker de l'image.
+      "extensions": [
+        "redhat.vscode-yaml",
+        "hashicorp.terraform",
+        "redhat.ansible",
+        "timonwong.shellcheck",
+        "-ms-azuretools.vscode-containers"
+      ]
+    }
+  }
+}

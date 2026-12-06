@@ -1,0 +1,54 @@
+# Publie l'image préconstruite du devcontainer sur GHCR (ADR-0007), pour amd64 et arm64.
+# Le poste de l'étudiant la télécharge : il ne la construit jamais. La version publiée est celle que cite
+# .devcontainer/devcontainer.json ; une version déjà publiée ne se republie pas (changer la version d'abord).
+name: Image du devcontainer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["infra/devcontainer/**", ".devcontainer/devcontainer.json"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publier:
+    # Seulement sur le dépôt du cours : les forks des étudiants ne publient rien.
+    if: github.repository == 'othila-academy/iac-labs'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Version citée par .devcontainer/devcontainer.json
+        id: version
+        run: |
+          tag="$(grep -oE 'iac-labs-devcontainer:[0-9][0-9.]*' .devcontainer/devcontainer.json | head -n1 | cut -d: -f2)"
+          [ -n "$tag" ] || { echo "::error::aucune version d'image dans .devcontainer/devcontainer.json"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Refuser de republier une version existante
+        run: |
+          if docker buildx imagetools inspect "ghcr.io/othila-academy/iac-labs-devcontainer:${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "::error::la version ${{ steps.version.outputs.tag }} est déjà publiée : change la version dans .devcontainer/devcontainer.json"
+            exit 1
+          fi
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          configFile: infra/devcontainer/devcontainer.json
+          imageName: ghcr.io/othila-academy/iac-labs-devcontainer
+          imageTag: ${{ steps.version.outputs.tag }}
+          platform: linux/amd64,linux/arm64
+          push: always
+          # Le Dockerfile lance déjà « --version » de chaque outil : une image publiée a des outils qui répondent.

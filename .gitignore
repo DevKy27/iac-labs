@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+# État jetable : tout se reconstruit depuis project/ (usine rebuild).
+.terraform/
+*.tfstate
+*.tfstate.*
+.usine/
+# Mot de passe du Vault Ansible : créé par l'étudiant au lab securite, jamais commité.
+.vault-pass
+
+# Terraform : verrou des providers, propre à la plateforme du poste (le provider vient du miroir local).
+.terraform.lock.hcl
