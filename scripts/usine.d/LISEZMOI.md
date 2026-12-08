@@ -8,6 +8,7 @@ Ajouter une commande, c'est ajouter un fichier. Personne n'édite le fichier d'u
 | `usine doctor` | Vérifie le poste ; finit par une ligne à envoyer au formateur |
 | `usine pull` | Télécharge les images de `infra/images.txt` (à lancer chez soi) |
 | `usine attach` | Rattache le devcontainer au réseau `usine` et à chaque réseau `<env>-front` existant (jamais `<env>-back`), installe la clé de lab dans `~/.ssh/usine_lab`. Silencieuse, idempotente ; lancée au démarrage et par les checks |
+| `usine detach [env]` | Détache le devcontainer de `<env>-front` et `<env>-back` (par défaut : `prod`), pour qu'un réseau se supprime à la main |
 | `usine up state` | Démarre `tfstate-db` (`infra/compose.state.yaml`) et attend qu'elle soit saine |
 | `usine down [env…]` | Détache le devcontainer, `terraform destroy`, puis supprime ce qui reste sous les noms du lab. Sans argument : tous les environnements, jamais `tfstate-db` ni son volume. `usine down state` arrête `tfstate-db` et garde son volume |
 | `usine rebuild [env…]` | Pour chaque `project/infra/envs/<env>/` qui contient du `.tf` : `init`, suppression de ce que le state ne connaît pas, `apply`, rattachement à `<env>-front`. Puis l'inventaire et le playbook de `project/ansible/` s'ils existent. Réinjecte une épreuve en cours |

@@ -20,6 +20,14 @@ done
 echo "Images du cours : $present sur $total déjà sur ce poste."
 if [[ "$present" -lt "$total" ]]; then echo "Téléchargement des $((total - present)) autres. Si tu l'interromps, relance : on reprend où l'on s'était arrêté."; fi
 
+# Une image citée par étiquette et condensat (nom:tag@sha256:…) arrive sans son étiquette : docker pull par
+# condensat ne la pose pas. On la pose, pour les scripts qui citent nom:tag (infra/legacy/provision.sh).
+tag_short() {
+  local image="$1" short="${1%%@*}"
+  [[ "$image" == *@* && "${short##*/}" == *:* ]] || return 0
+  docker tag "$image" "$short" >/dev/null 2>&1 || true
+}
+
 missing=()
 n=0
 err="${TMPDIR:-/tmp}/usine-pull.err"
@@ -27,6 +35,7 @@ for image in "${images[@]}"; do
   n=$((n + 1))
   short="${image%%@*}"
   if image_present "$image"; then
+    tag_short "$image"
     ok "[$n/$total] $short (déjà là)"
     continue
   fi
@@ -45,6 +54,7 @@ for image in "${images[@]}"; do
     sleep $((attempt * 2))
   done
   if [[ "$pulled" -eq 1 ]]; then
+    tag_short "$image"
     ok "[$n/$total] $short ($((SECONDS - start)) s)"
   else
     fail "[$n/$total] $short"

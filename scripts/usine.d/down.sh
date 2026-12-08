@@ -37,14 +37,16 @@ down_env() {
     removed="$(remove_orphans "$env")"
     [[ -n "$(env_containers "$env")$(env_networks "$env")" ]] || break
   done
+  # Il reste des objets (destroy refusé par prevent_destroy, par exemple) : le state local les décrit encore, on
+  # le garde.
+  if [[ -n "$(env_containers "$env")$(env_networks "$env")" ]]; then
+    fail "$env : il reste $(env_containers "$env" | tr '\n' ' ')$(env_networks "$env" | tr '\n' ' ')"
+    return 1
+  fi
   # Un destroy réussi laisse un state local vide, juste : on le garde (le prochain apply en fait sa sauvegarde).
   # Sinon, le state local ne dit plus la vérité : on l'efface.
   if ((destroyed == 0)) || [[ -n "$removed" ]]; then
     rm -f "$ENVS_DIR/$env/terraform.tfstate" "$ENVS_DIR/$env/terraform.tfstate.backup"
-  fi
-  if [[ -n "$(env_containers "$env")$(env_networks "$env")" ]]; then
-    fail "$env : il reste $(env_containers "$env" | tr '\n' ' ')$(env_networks "$env" | tr '\n' ' ')"
-    return 1
   fi
   ok "$env : environnement supprimé${removed:+ (supprimés par leur nom : $removed)}"
 }

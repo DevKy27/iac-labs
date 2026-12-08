@@ -49,6 +49,7 @@ comment ouvrir l'indice de l'étape : **bloqué, ouvre l'indice avant d'appeler*
 usine doctor              # le poste est-il prêt ?
 usine pull                # les images des trois jours
 usine attach              # rattache le devcontainer aux réseaux des serveurs, installe la clé de lab
+usine detach [env]        # l'en détache (par défaut : prod), pour supprimer un réseau à la main
 usine rebuild [env…]      # reconstruit tout depuis project/ : après lab init et après chaque lab catchup
 usine status              # ce qui tourne
 usine down [env…]         # détruit un environnement (sans argument : tous, jamais tfstate-db)

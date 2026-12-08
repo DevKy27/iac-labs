@@ -12,6 +12,7 @@ export const instructions = `Le serveur du prestataire tourne depuis le lab dema
   infra/legacy/provision.sh
 Lis l'erreur. Puis nettoie tout ce que le prestataire a créé, à la main, une dernière fois :
   docker rm -f prod-web-1
+  usine detach prod      le devcontainer est rattaché à prod-front (usine attach) : Docker refuserait de le supprimer
   docker network rm prod-front
   docker ps -a ; docker network ls      plus rien de prod
 À partir d'ici, plus aucune commande docker run pour la production : c'est le code qui la décrit.
@@ -44,8 +45,8 @@ export const checks = avecIndice('premier-plan', 'relancer', [
 
 export const hints = [
   'Lis la dernière ligne de l’erreur : quel nom est déjà pris ?',
-  'Un conteneur se supprime avec docker rm -f, un réseau avec docker network rm, une fois qu’aucun conteneur ne l’utilise.',
-  'docker rm -f prod-web-1 ; docker network rm prod-front ; docker ps -a et docker network ls ne montrent plus rien de prod.'
+  'Un conteneur se supprime avec docker rm -f, un réseau avec docker network rm, une fois qu’aucun conteneur ne l’utilise : ton devcontainer compris (usine detach prod).',
+  'docker rm -f prod-web-1 ; usine detach prod ; docker network rm prod-front ; docker ps -a et docker network ls ne montrent plus rien de prod.'
 ];
 
 export const points = 20;
