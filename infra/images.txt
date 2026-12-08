@@ -10,4 +10,4 @@ postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f53
 # Lot 0 — le répartiteur de chaque environnement (nginx stable)
 nginx:1.30.8-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
 # Lot 1 — l'image des serveurs du cours (infra/server/), publiée par .github/workflows/server.yml
-ghcr.io/othila-academy/iac-labs-server:1.0.0
+ghcr.io/othila-academy/iac-labs-server:1.0.0@sha256:7939cb3e270debb4f04683e61498e5e496aed759cc15b2b5cdee444551c7eac3

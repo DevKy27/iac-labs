@@ -2,12 +2,14 @@
   "name": "iac-labs",
   // Image préconstruite et publiée (ADR-0007) : rien ne se construit ni ne s'installe sur le poste à l'ouverture.
   // Recette de l'image : infra/devcontainer/.
-  "image": "ghcr.io/othila-academy/iac-labs-devcontainer:1.0.0",
+  "image": "ghcr.io/othila-academy/iac-labs-devcontainer:1.0.0@sha256:8a69c0476507488be7dc6d76ccb0fc566529e334a02cbafe697fc808a69c026d",
   "remoteUser": "vscode",
   "remoteEnv": {
     // Chemin du dépôt sur l'hôte : lu par « usine doctor » (dépôt posé sur le disque Windows). Aucune montée de fichiers.
     "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}",
-    "PATH": "${containerWorkspaceFolder}/scripts:${containerEnv:PATH}"
+    "PATH": "${containerWorkspaceFolder}/scripts:${containerEnv:PATH}",
+    // Backend pg de Terraform (à partir du lab etat) : la base tfstate-db de « usine up state ». Identifiant de lab.
+    "PG_CONN_STR": "postgres://tfstate:lab-tfstate-password@tfstate-db:5432/tfstate?sslmode=disable"
   },
   // Seulement othila-lab (quelques centaines de Ko). Aucune image téléchargée ici : c'est le rôle de « usine pull ».
   "postCreateCommand": "npm ci --no-audit --no-fund",
