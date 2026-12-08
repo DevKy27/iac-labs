@@ -15,4 +15,7 @@ resource "docker_container" "web" {
   networks_advanced {
     name = docker_network.front.name
   }
+  networks_advanced {
+    name = docker_network.back.name
+  }
 }
