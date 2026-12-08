@@ -17,15 +17,19 @@ down_state() {
 }
 
 down_env() {
-  local env="$1" removed
+  local env="$1" removed destroyed=0
   detach_env "$env"
   if env_has_tf "$env"; then
     if env_uses_pg "$env" && ! state_up; then
       warn "$env : tfstate-db ne répond pas, terraform destroy impossible : suppression par les noms"
     elif tf_step "terraform init ($env)" 8 env_tf "$env" init -input=false -no-color >/dev/null; then
       # shellcheck disable=SC2046 # zéro ou un argument
-      tf_step "terraform destroy ($env)" 12 env_tf "$env" destroy -input=false -auto-approve -no-color \
-        $(env_var_args "$env") >/dev/null || warn "$env : suppression par les noms"
+      if tf_step "terraform destroy ($env)" 12 env_tf "$env" destroy -input=false -auto-approve -no-color \
+        $(env_var_args "$env") >/dev/null; then
+        destroyed=1
+      else
+        warn "$env : suppression par les noms"
+      fi
     fi
   fi
   # Ce que le state ne connaît pas, ou plus : restes du prestataire, d'un autre clone, d'un destroy qui a échoué.
@@ -33,7 +37,11 @@ down_env() {
     removed="$(remove_orphans "$env")"
     [[ -n "$(env_containers "$env")$(env_networks "$env")" ]] || break
   done
-  rm -f "$ENVS_DIR/$env/terraform.tfstate" "$ENVS_DIR/$env/terraform.tfstate.backup"
+  # Un destroy réussi laisse un state local vide, juste : on le garde (le prochain apply en fait sa sauvegarde).
+  # Sinon, le state local ne dit plus la vérité : on l'efface.
+  if ((destroyed == 0)) || [[ -n "$removed" ]]; then
+    rm -f "$ENVS_DIR/$env/terraform.tfstate" "$ENVS_DIR/$env/terraform.tfstate.backup"
+  fi
   if [[ -n "$(env_containers "$env")$(env_networks "$env")" ]]; then
     fail "$env : il reste $(env_containers "$env" | tr '\n' ' ')$(env_networks "$env" | tr '\n' ' ')"
     return 1

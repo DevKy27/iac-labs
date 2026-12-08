@@ -37,6 +37,7 @@ export const checks = avecIndice('premier-plan', 'serveur', [
     id: 'serveur-repond',
     label: "prod-web-1 répond par sa page d'attente et en SSH",
     run: async () => {
+      assert(containersIn(await resources()).includes('prod-web-1'), "Attendu : prod-web-1 créé par Terraform. Constaté : absent du state (un serveur posé à la main ne compte pas). terraform apply.");
       await requireRunning('prod-web-1');
       await waitingPage('prod-web-1');
       await sshHostname('prod-web-1');
