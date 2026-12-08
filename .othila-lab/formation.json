@@ -33,6 +33,20 @@
         "environnements",
         "controle"
       ]
+    },
+    {
+      "title": "J3 matin",
+      "labs": [
+        "ansible",
+        "deploiement",
+        "roles"
+      ]
+    },
+    {
+      "title": "J3 après-midi",
+      "labs": [
+        "securite"
+      ]
     }
   ]
 }

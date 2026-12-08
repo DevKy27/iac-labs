@@ -1,0 +1,60 @@
+---
+# Déploie le service de réservation (lab deploiement), tâche après tâche, sur dev.
+# Les valeurs sont écrites en dur pour l'instant : le lab roles les rendra propres à chaque environnement.
+#   ansible-playbook deploy.yml --syntax-check
+#   ansible-playbook deploy.yml
+- name: Déployer le service de réservation
+  # dev, sauf si on le lance avec -e cible=<groupe> (lab roles, première étape).
+  hosts: "{{ cible | default('dev') }}"
+  become: true
+  vars:
+    # La version déployée : le dernier commit qui a touché app/, lu sur le poste qui lance le playbook.
+    app_commit: "{{ lookup('ansible.builtin.pipe', 'git -C ' ~ playbook_dir ~ ' log -1 --format=%H -- ../../app') }}"
+    app_version: "1.0.0"
+    # L'archive de cette version, fabriquée sur le poste (le devcontainer).
+    build_archive: "/tmp/reservations-{{ app_commit }}.tgz"
+  tasks:
+    # Fourni (lab ansible).
+    - name: Utilisateur applicatif
+      ansible.builtin.user:
+        name: reservations
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
+
+    # Fourni : le script de service lit APP_USER dans /etc/default/reservations.
+    - name: Le service tourne sous l'utilisateur applicatif
+      ansible.builtin.lineinfile:
+        path: /etc/default/reservations
+        regexp: "^#?APP_USER="
+        line: APP_USER=reservations
+
+    # Fourni : l'archive (code et dépendances) est fabriquée une fois, sur le poste, pas sur chaque serveur.
+    # creates: dit au module quand il n'a rien à faire ; sans lui, shell est « changed » à chaque passage.
+    - name: Fabriquer l'archive de la version, une fois, sur le poste  # noqa: run-once[task]
+      delegate_to: localhost
+      run_once: true
+      become: false
+      ansible.builtin.shell:
+        cmd: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          git -C "{{ playbook_dir }}/../.." archive "{{ app_commit }}" app | tar -x -C "$work"
+          cd "$work/app"
+          npm ci --omit=dev --no-audit --no-fund --loglevel=error
+          tar -czf "{{ build_archive }}" src package.json node_modules
+        executable: /bin/bash
+        creates: "{{ build_archive }}"
+
+    # Étape code : retire le « # » des lignes de la tâche, puis complète-la.
+    # - name: Code de la version dans /opt/reservations
+
+    # Étape environnement.
+    # - name: Fichier d'environnement de l'application
+
+    # Étape service.
+    # - name: Service démarré
+
+    # Étape controle.
+    # - name: Le service est prêt (base joignable)

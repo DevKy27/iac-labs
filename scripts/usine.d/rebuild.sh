@@ -62,9 +62,11 @@ ansible_inventory() {
   return 0
 }
 
+# Le playbook du lab le plus avancé : site.yml (lab roles), sinon deploy.yml (lab deploiement), sinon premier.yml
+# (lab ansible).
 ansible_playbook() {
   local pb
-  for pb in site.yml site.yaml playbook.yml playbook.yaml; do
+  for pb in site.yml site.yaml deploy.yml premier.yml playbook.yml playbook.yaml; do
     [[ -f "$ANSIBLE_DIR/$pb" ]] && { echo "$pb"; return; }
   done
   return 0
@@ -91,7 +93,7 @@ rebuild_ansible() {
   title "Playbook Ansible (project/ansible/)"
   pb="$(ansible_playbook)"
   if [[ -z "$pb" || -z "$inv" ]]; then
-    skip "pas de playbook (site.yml) ou pas d'inventaire dans project/ansible/"
+    skip "pas de playbook (site.yml, deploy.yml, premier.yml) ou pas d'inventaire dans project/ansible/"
     return 0
   fi
   # Le mot de passe du vault : .vault-pass, créé au lab securite, ignoré par Git.

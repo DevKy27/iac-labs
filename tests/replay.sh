@@ -76,6 +76,27 @@ start_steps() {
   esac
 }
 
+# Avant usine rebuild, sur le départ comme sur la solution : ce que le poste de l'étudiant a et que Git n'a pas.
+prepare_steps() {
+  local lab="$1" state="$2" e
+  case "$lab" in
+    ansible | deploiement | roles | securite)
+      # Les secrets du lab securite ne voyagent pas avec Git : ceux du corrigé (docs/corrections/roles.md), de LAB.
+      # shellcheck disable=SC2016 # « $ANSIBLE_VAULT » est l'en-tête littéral d'un fichier chiffré
+      if [[ -f project/ansible/group_vars/web/vault.yml ]] && grep -q '^\$ANSIBLE_VAULT' project/ansible/group_vars/web/vault.yml; then
+        printf '%s\n' 'mot-de-passe-du-vault-de-lab' >project/ansible/.vault-pass
+        chmod 600 project/ansible/.vault-pass
+        for e in dev test; do printf 'db_password = "lab-%s-password"\n' "$e" >"project/infra/envs/$e/secrets.auto.tfvars"; done
+        printf 'db_password = "lab-prod-rotation-2026"\n' >project/infra/envs/prod/secrets.auto.tfvars
+      fi
+      # Des serveurs neufs : au J3, ce que le lab précédent a configuré doit venir de project/, rejoué par rebuild.
+      scripts/usine down dev test prod
+      ;;
+    *) : ;;
+  esac
+  : "$state"
+}
+
 # Avant les checks, sur le départ comme sur la solution : ce que le lab suppose en cours (l'incident de l'épreuve).
 before_checks() {
   local lab="$1"
@@ -105,6 +126,8 @@ play() {
   ln -s "$ROOT/node_modules" "$clone/node_modules"
   (
     cd "$clone" || exit 1
+    echo "== préparation du poste ($lab, $state)" >>"$log"
+    prepare_steps "$lab" "$state" >>"$log" 2>&1 || { echo "!! préparation du poste en échec" >>"$log"; exit 1; }
     echo "== usine rebuild ($tag)" >>"$log"
     scripts/usine rebuild >>"$log" 2>&1 || { echo "!! usine rebuild en échec" >>"$log"; exit 1; }
     if [[ "$state" == start ]]; then

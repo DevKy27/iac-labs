@@ -1,0 +1,6 @@
+---
+# Les handlers du rôle reservations (lab roles, étape handler).
+# Un handler est une tâche qui ne tourne que si une autre tâche l'a notifiée (notify: <nom du handler>), une fois,
+# à la fin du passage, ou plus tôt là où les tâches disent :
+#   - name: Redémarrer maintenant si besoin
+#     ansible.builtin.meta: flush_handlers

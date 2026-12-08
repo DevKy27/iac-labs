@@ -1,0 +1,7 @@
+---
+# Applique le rôle reservations (lab roles). Étape role : sur dev ; étape trois-envs : sur le groupe web.
+- name: Déployer le service de réservation
+  hosts: dev
+  become: true
+  roles:
+    - reservations
