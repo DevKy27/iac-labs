@@ -32,6 +32,7 @@ export const checks = avecIndice('securite', 'tfvars', [
   {
     id: 'plan-sans-ecart-secrets',
     label: 'terraform plan n’annonce aucun changement dans dev, test et prod : chaque valeur est fournie',
+    passesOnStart: true,
     run: async () => {
       for (const env of ['dev', 'test', 'prod']) await requireNoChanges(env);
     }
