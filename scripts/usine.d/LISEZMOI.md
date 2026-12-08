@@ -3,8 +3,17 @@
 `scripts/usine` est un répartiteur : `usine <commande> [arguments]` exécute `scripts/usine.d/<commande>.sh`.
 Ajouter une commande, c'est ajouter un fichier. Personne n'édite le fichier d'un autre flux.
 
-Au lot 0, seules `doctor`, `pull` et `attach` existent. Les autres commandes de la SPEC §6.1 (`up state`, `down`,
-`rebuild`, `verify`, `incident`, `status`, `sync`) arrivent au lot 1.
+| Commande | Effet |
+|---|---|
+| `usine doctor` | Vérifie le poste ; finit par une ligne à envoyer au formateur |
+| `usine pull` | Télécharge les images de `infra/images.txt` (à lancer chez soi) |
+| `usine attach` | Rattache le devcontainer au réseau `usine` et à chaque réseau `<env>-front` existant (jamais `<env>-back`), installe la clé de lab dans `~/.ssh/usine_lab`. Silencieuse, idempotente ; lancée au démarrage et par les checks |
+| `usine up state` | Démarre `tfstate-db` (`infra/compose.state.yaml`) et attend qu'elle soit saine |
+| `usine down [env…]` | Détache le devcontainer, `terraform destroy`, puis supprime ce qui reste sous les noms du lab. Sans argument : tous les environnements, jamais `tfstate-db` ni son volume. `usine down state` arrête `tfstate-db` et garde son volume |
+| `usine rebuild [env…]` | Pour chaque `project/infra/envs/<env>/` qui contient du `.tf` : `init`, suppression de ce que le state ne connaît pas, `apply`, rattachement à `<env>-front`. Puis l'inventaire et le playbook de `project/ansible/` s'ils existent. Réinjecte une épreuve en cours |
+| `usine verify` | `fmt -check`, `validate`, TFLint, `terraform test`, `ansible-lint`, `trivy config` ; s'arrête au premier échec |
+| `usine status` | `tfstate-db`, chaque environnement, l'épreuve en cours, la mémoire |
+| `usine incident derive` | Dérive de la production (lab etat) : un serveur web arrêté, `prod-db` supprimée. `usine incident clear` clôt une épreuve |
 
 Contrat d'une commande :
 
@@ -18,6 +27,10 @@ Contrat d'une commande :
 - **aucune montée de fichiers** : le démon Docker est celui de l'hôte, il ne voit ni les worktrees du rejeu ni les
   chemins Windows. Les fichiers passent par `docker cp`, le contexte de `docker build`, le bloc `upload` du provider Docker ou SSH ;
 - rien n'est publié sur `0.0.0.0` : les ports vers l'hôte sont liés à `127.0.0.1` et configurables par variable.
+
+`_infra.sh` (à sourcer après `_lib.sh`) fournit le nommage des environnements et `declared_envs`, `known_envs`,
+`env_tf`, `env_has_tf`, `env_uses_pg`, `remove_orphans`, `detach_env`, `attach_env`, `state_up` ; il exporte
+`PG_CONN_STR` s'il manque.
 
 `_lib.sh` fournit : `title`, `info`, `ok`, `warn`, `fail`, `hint`, `die`, `require_docker`, `list_images`,
 `image_present`, `ensure_network` (crée le réseau et y rattache le devcontainer), `attach_self`, `ensure_lab_key`,
