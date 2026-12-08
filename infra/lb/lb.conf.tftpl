@@ -1,0 +1,17 @@
+# Répartiteur nginx d'un environnement : produit par Terraform (templatefile), déposé dans le conteneur par le
+# bloc « upload » du provider Docker. Une ligne « server » par serveur web, sur le port 8080 (page d'attente, puis
+# application). Ne pas modifier : c'est la liste « servers » passée par Terraform qui change.
+upstream web {
+  # État partagé entre les processus nginx : les requêtes alternent strictement d'un serveur à l'autre.
+  zone web 64k;
+%{ for s in servers ~}
+  server ${s}:8080;
+%{ endfor ~}
+}
+
+server {
+  listen 80;
+  location / {
+    proxy_pass http://web;
+  }
+}
