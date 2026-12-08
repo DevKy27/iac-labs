@@ -39,7 +39,7 @@ replay_steps() {
       ;;
     premier-plan)
       # Détruire, puis recommencer : le dernier apply part d'un state vide.
-      terraform -chdir=project/infra/envs/prod destroy -input=false -auto-approve >/dev/null \
+      scripts/usine down prod \
         && terraform -chdir=project/infra/envs/prod apply -input=false -auto-approve >/dev/null
       ;;
     *) : ;;

@@ -57,6 +57,7 @@ export const checks = avecIndice('dependances', 'repartiteur', [
   {
     id: 'plan-sans-ecart-lb',
     label: "terraform plan n'annonce aucun changement",
+    passesOnStart: true,
     run: async () => requireNoChanges()
   }
 ]);

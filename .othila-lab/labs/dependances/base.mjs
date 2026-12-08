@@ -57,6 +57,7 @@ export const checks = avecIndice('dependances', 'base', [
     label: 'la base est injoignable depuis un conteneur posé sur prod-front',
     run: async () => {
       await requireDocker();
+      await requireRunning('prod-db');
       const web = await inspect('prod-web-1');
       assert(web, 'Attendu : prod-web-1, dont on emprunte l’image. Constaté : absent.');
       const { code, stderr } = await run('docker', ['run', '--rm', '--network', 'prod-front', '--entrypoint', 'python3', web.Image, '-c', PROBE, 'prod-db'], { timeout: 20000 });

@@ -49,6 +49,7 @@ export const checks = avecIndice('dependances', 'reseaux', [
   {
     id: 'plan-sans-ecart-reseaux',
     label: "terraform plan n'annonce aucun changement",
+    passesOnStart: true,
     run: async () => requireNoChanges()
   }
 ]);

@@ -41,6 +41,7 @@ export const checks = avecIndice('variables', 'parametrer', [
   {
     id: 'plan-sans-ecart',
     label: "terraform plan n'annonce aucun changement",
+    passesOnStart: true,
     run: async () => requireNoChanges()
   }
 ]);
