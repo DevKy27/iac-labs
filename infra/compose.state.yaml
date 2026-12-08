@@ -1,0 +1,34 @@
+# tfstate-db : la base PostgreSQL qui garde le state Terraform de chaque environnement (backend « pg »), à partir
+# du lab etat. Se pilote par « usine up state » ; « usine down » sans argument ne la touche jamais.
+# Aucun port publié : le devcontainer la joint par son nom, sur le réseau « usine ». Aucune montée de fichiers.
+# Identifiants de LAB, sans valeur hors de ce cours. Chaîne de connexion (PG_CONN_STR) :
+#   postgres://tfstate:lab-tfstate-password@tfstate-db:5432/tfstate?sslmode=disable
+name: usine-state
+
+services:
+  tfstate-db:
+    image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    container_name: tfstate-db
+    hostname: tfstate-db
+    environment:
+      POSTGRES_DB: tfstate
+      POSTGRES_USER: tfstate
+      POSTGRES_PASSWORD: lab-tfstate-password
+    volumes:
+      - tfstate-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tfstate -d tfstate"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+    networks: [usine]
+
+volumes:
+  tfstate-data:
+    name: tfstate-data
+
+networks:
+  usine:
+    name: ${USINE_NETWORK:-usine}
+    external: true
