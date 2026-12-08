@@ -4,11 +4,11 @@ resource "docker_image" "postgres" {
 }
 
 resource "docker_volume" "db" {
-  name = "prod-db-data"
+  name = "${var.env}-db-data"
 }
 
 resource "docker_container" "db" {
-  name  = "prod-db"
+  name  = "${var.env}-db"
   image = docker_image.postgres.image_id
   env = [
     "POSTGRES_DB=reservations",

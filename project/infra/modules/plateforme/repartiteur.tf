@@ -4,14 +4,14 @@ resource "docker_image" "nginx" {
 }
 
 resource "docker_container" "lb" {
-  name  = "prod-lb"
+  name  = "${var.env}-lb"
   image = docker_image.nginx.image_id
   networks_advanced {
     name = docker_network.front.name
   }
   ports {
     internal = 80
-    external = 18080
+    external = var.lb_port
     ip       = "127.0.0.1"
   }
   # La configuration est produite à partir de la liste des serveurs, et déposée sans monter de fichier.

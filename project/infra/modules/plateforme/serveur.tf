@@ -1,5 +1,5 @@
 locals {
-  web_names = [for i in range(var.web_count) : "prod-web-${i + 1}"]
+  web_names = [for i in range(var.web_count) : "${var.env}-web-${i + 1}"]
 }
 
 resource "docker_image" "server" {
@@ -12,6 +12,11 @@ resource "docker_container" "web" {
   name     = each.key
   hostname = each.key
   image    = docker_image.server.image_id
+  # L'environnement, lisible sur chaque serveur : docker ps --filter label=env=dev
+  labels {
+    label = "env"
+    value = var.env
+  }
   networks_advanced {
     name = docker_network.front.name
   }
