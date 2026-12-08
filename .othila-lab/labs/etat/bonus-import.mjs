@@ -14,7 +14,8 @@ prod-admin) et un bloc import qui la relie au réseau existant :
     id = "<l'identifiant affiché par docker network inspect>"
   }
 terraform plan annonce « 1 to import » et rien à créer ; terraform apply ; plan suivant : aucun changement.
-Le bloc import peut ensuite rester (il ne fait plus rien) ou partir.
+Puis retire le bloc import (garde la ressource) : après une destruction, il désignerait un réseau disparu, et
+usine rebuild échouerait sur « Cannot import non-existent remote object ».
 
 À expliquer (npx lab submit etat bonus-import) : quand préférer import à la création d'une ressource neuve ?`;
 

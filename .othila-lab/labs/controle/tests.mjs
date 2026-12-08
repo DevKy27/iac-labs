@@ -25,7 +25,10 @@ export const checks = avecIndice('controle', 'tests', [
     passesOnStart: true,
     run: async () => {
       const r = await run(`${ROOT}scripts/usine`, ['verify'], { timeout: 600000 });
-      assert(r.code === 0, `Attendu : usine verify rend 0. Constaté : ${tail(r.stdout + r.stderr, 6)}`);
+      const out = r.stdout + r.stderr;
+      const stage = /premier échec : ([^\n]*)\./.exec(out)?.[1];
+      const fix = stage === 'format conforme' ? ' Lance terraform fmt -recursive project/infra.' : '';
+      assert(r.code === 0, `Attendu : usine verify rend 0. Constaté : arrêt ${stage ? `à « ${stage} »` : ''} : ${tail(out, 4)}.${fix}`);
     }
   },
   {
@@ -33,7 +36,9 @@ export const checks = avecIndice('controle', 'tests', [
     label: 'sur une copie où les serveurs web ne sont plus sur back, usine verify échoue à terraform test',
     run: async () => {
       const r = await withSabotage('web-hors-back', verifyIn);
-      assert(r.code !== 0 && /premier échec : .*terraform test/.test(r.out), `Attendu : usine verify arrêté par terraform test quand un serveur web quitte back. Constaté : ${r.code === 0 ? 'tout passe : le test chaque_serveur_est_sur_back ne vérifie rien' : tail(r.out, 6)}.`);
+      const stage = /premier échec : ([^\n]*)\./.exec(r.out)?.[1];
+      assert(r.code !== 0, 'Attendu : usine verify arrêté par terraform test quand un serveur web quitte back. Constaté : tout passe : le test chaque_serveur_est_sur_back ne vérifie rien.');
+      assert(/terraform test/.test(stage ?? ''), `Attendu : usine verify arrêté par terraform test. Constaté : arrêté avant, à « ${stage ?? 'inconnu'} » : corrige d’abord ce qui échoue sur ton projet (premier check de cette étape).`);
     }
   }
 ]);
