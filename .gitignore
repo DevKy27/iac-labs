@@ -10,3 +10,6 @@ node_modules/
 
 # Terraform : verrou des providers, propre à la plateforme du poste (le provider vient du miroir local).
 .terraform.lock.hcl
+
+# Valeurs secrètes de Terraform (lab securite) : fournies hors du dépôt.
+secrets.auto.tfvars

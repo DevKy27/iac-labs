@@ -1,5 +1,5 @@
 ---
 # Les variables de l'environnement test.
 db_host: test-db
-# Dette assumée : le mot de passe de la base, en clair. Il sera chiffré au lab securite.
-db_password: lab-test-password
+# Le mot de passe de la base vient du fichier chiffré group_vars/web/vault.yml.
+db_password: "{{ vault_db_passwords.test }}"
