@@ -57,9 +57,8 @@ start_steps() {
   local lab="$1"
   case "$lab" in
     demarrage)
-      # Un poste neuf : aucun serveur du prestataire.
-      docker rm -f prod-web-1 >/dev/null 2>&1 || true
-      docker network rm prod-front >/dev/null 2>&1 || true
+      # Un poste neuf : rien de prod (ni le serveur du prestataire, ni les restes d'un rejeu interrompu).
+      scripts/usine down prod >/dev/null 2>&1 || true
       ;;
     premier-plan)
       # Le serveur du prestataire tourne depuis le lab demarrage.
