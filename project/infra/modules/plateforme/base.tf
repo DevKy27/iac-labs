@@ -22,4 +22,11 @@ resource "docker_container" "db" {
     volume_name    = docker_volume.db.name
     container_path = "/var/lib/postgresql"
   }
+  # Garde-fou : la base n'est jamais publiée. Si quelqu'un ajoute un bloc ports, le plan échoue.
+  lifecycle {
+    postcondition {
+      condition     = length(self.ports) == 0
+      error_message = "La base ne doit publier aucun port : seuls les serveurs web la joignent, par le réseau back."
+    }
+  }
 }

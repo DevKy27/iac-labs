@@ -28,7 +28,7 @@ run "la_base_nest_jamais_publiee" {
   }
 }
 
-# À compléter (lab controle) : la production a au moins deux serveurs web.
+# Complété (lab controle) : la production a au moins deux serveurs web.
 # Le bloc variables d'un run remplace, pour ce run seulement, les valeurs ci-dessus.
 run "la_prod_a_au_moins_deux_serveurs" {
   command = plan
@@ -38,14 +38,20 @@ run "la_prod_a_au_moins_deux_serveurs" {
   variables {
     env = "prod"
   }
-  # assert { condition = … ; error_message = "…" }
+  assert {
+    condition     = length(docker_container.web) >= 2
+    error_message = "La production doit avoir au moins deux serveurs web."
+  }
 }
 
-# À compléter (lab controle) : chaque serveur web est relié au réseau back.
+# Complété (lab controle) : chaque serveur web est relié au réseau back.
 run "chaque_serveur_est_sur_back" {
   command = plan
   module {
     source = "./infra/modules/plateforme"
   }
-  # assert { condition = … ; error_message = "…" }
+  assert {
+    condition     = alltrue([for w in docker_container.web : contains([for n in w.networks_advanced : n.name], "citest-back")])
+    error_message = "Chaque serveur web doit être relié au réseau back."
+  }
 }
