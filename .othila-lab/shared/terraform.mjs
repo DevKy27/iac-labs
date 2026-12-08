@@ -40,6 +40,9 @@ export async function plan(env = 'prod', extra = []) {
 export async function requireNoChanges(env = 'prod') {
   const result = await plan(env);
   assert(result.code !== 1, `Attendu : un plan sans erreur dans ${envPath(env)}. Constaté : ${result.summary}`);
+  if (result.code === 2 && !/Plan: /.test(result.stdout) && /Changes to Outputs/.test(result.stdout)) {
+    assert(false, `Attendu : terraform plan n'annonce aucun changement (code 0). Constaté : seules des sorties changent dans ${envPath(env)} (une adresse lue avant que le serveur soit prêt). Relance terraform apply : il ne fait que les enregistrer.`);
+  }
   assert(result.code === 0, `Attendu : terraform plan n'annonce aucun changement (code 0). Constaté : ${result.summary}. As-tu lancé terraform apply après ta dernière modification ?`);
 }
 

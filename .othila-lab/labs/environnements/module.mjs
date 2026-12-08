@@ -41,12 +41,15 @@ export const prediction = {
 export const checks = avecIndice('environnements', 'module', [
   {
     id: 'prod-dans-le-module',
-    label: 'toutes les ressources de prod sont dans le module plateforme (module.plateforme.…), plus aucune à la racine',
+    label: 'la plateforme de prod (serveurs, base, répartiteur, réseaux, volume) est dans le module plateforme (module.plateforme.…)',
     run: async () => {
       requirePgBackend('prod');
       const list = await resources('prod');
-      const root = list.filter((r) => !r.address.startsWith('module.')).map((r) => r.address);
-      assert(root.length === 0, `Attendu : aucune ressource à la racine de prod. Constaté : ${root.join(', ')}. As-tu copié deplacements.tf et appliqué ?`);
+      // La plateforme (serveurs, base, répartiteur, réseaux front et back, volume) ; un réseau importé au bonus du
+      // lab etat peut rester à la racine.
+      const platform = /^prod-(web-\d+|db|lb|front|back|db-data)$/;
+      const root = list.filter((r) => !r.address.startsWith('module.') && platform.test(r.values?.name ?? '')).map((r) => r.address);
+      assert(root.length === 0, `Attendu : la plateforme de prod tout entière dans le module. Constaté : encore à la racine : ${root.join(', ')}. As-tu copié deplacements.tf et appliqué ?`);
       const inModule = list.filter((r) => r.address.startsWith('module.plateforme.'));
       assert(inModule.some((r) => r.type === 'docker_container' && r.values.name === 'prod-db'), `Attendu : module.plateforme.docker_container.db, nommé prod-db. Constaté : ${list.map((r) => r.address).join(', ') || 'state vide'}. Le module s’appelle-t-il plateforme ?`);
     }

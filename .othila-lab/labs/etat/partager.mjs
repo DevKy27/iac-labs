@@ -5,13 +5,15 @@ import { avecIndice } from '../../shared/indice.mjs';
 
 export const title = 'Un state partagé, verrouillé';
 export const explain = 'Que se serait-il passé, sans verrou, si les deux apply avaient tourné en même temps ?';
-export const instructions = `Après la migration, Terraform a vidé terraform.tfstate, mais terraform.tfstate.backup contient toujours tout :
-  grep -c lab-prod-password ${envPath()}terraform.tfstate.backup
+export const instructions = `Toujours dans ${envPath()}. Après la migration, Terraform a vidé terraform.tfstate, mais
+terraform.tfstate.backup contient toujours tout :
+  grep -c lab-prod-password terraform.tfstate.backup
 Supprime les deux fichiers : le state de référence est maintenant dans tfstate-db.
-Le verrou : ouvre deux terminaux, dans ${envPath()}.
-  terminal 1 : terraform apply          ne réponds pas encore à la question
+Le verrou : ouvre un second terminal (+ dans le panneau du terminal), lui aussi dans ${envPath()}.
+  terminal 1 : terraform apply -var web_count=3     un vrai changement : sans lui, apply n'a rien à demander et
+                                                    rend le verrou aussitôt. Ne réponds pas encore.
   terminal 2 : terraform plan           « Error acquiring the state lock » : qui, depuis quand, quelle opération
-Réponds no dans le terminal 1, puis relance le plan du terminal 2 : il passe.
+Réponds no dans le terminal 1 (la production reste à deux serveurs), puis relance le plan du terminal 2 : il passe.
 Le state se lit aussi en SQL, comme n'importe quelle donnée :
   psql "$PG_CONN_STR" -c "select id, name, length(data) from prod.states"
   psql "$PG_CONN_STR" -Atc "select data from prod.states where name = 'default'" | jq '.resources[].type'
