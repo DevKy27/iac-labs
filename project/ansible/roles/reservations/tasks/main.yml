@@ -1,0 +1,64 @@
+---
+# Les tâches du rôle reservations (lab roles, étape role).
+# Colle ici les tâches de deploy.yml, sans les modifier, de « Utilisateur applicatif » à « Le service est prêt
+# (base joignable) ». Dans un rôle, les tâches forment une simple liste : pas de « tasks: », et chaque « - name: »
+# commence en colonne 1 (retire quatre espaces à chaque ligne collée).
+- name: Utilisateur applicatif
+  ansible.builtin.user:
+    name: reservations
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
+- name: Le service tourne sous l'utilisateur applicatif
+  ansible.builtin.lineinfile:
+    path: /etc/default/reservations
+    regexp: "^#?APP_USER="
+    line: APP_USER=reservations
+
+- name: Fabriquer l'archive de la version, une fois, sur le poste  # noqa: run-once[task]
+  delegate_to: localhost
+  run_once: true
+  become: false
+  ansible.builtin.shell:
+    cmd: |
+      set -euo pipefail
+      work="$(mktemp -d)"
+      trap 'rm -rf "$work"' EXIT
+      git -C "{{ playbook_dir }}/../.." archive "{{ app_commit }}" app | tar -x -C "$work"
+      cd "$work/app"
+      npm ci --omit=dev --no-audit --no-fund --loglevel=error
+      tar -czf "{{ build_archive }}" src package.json node_modules
+    executable: /bin/bash
+    creates: "{{ build_archive }}"
+
+- name: Code de la version dans /opt/reservations
+  ansible.builtin.unarchive:
+    src: "{{ build_archive }}"
+    dest: /opt/reservations
+  notify: Redémarrer reservations
+
+- name: Fichier d'environnement de l'application
+  ansible.builtin.template:
+    src: reservations.env.j2
+    dest: /etc/reservations/reservations.env
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Redémarrer reservations
+
+- name: Redémarrer maintenant si besoin
+  ansible.builtin.meta: flush_handlers
+
+- name: Service démarré
+  ansible.builtin.service:
+    name: reservations
+    state: started
+
+- name: Le service est prêt (base joignable)
+  ansible.builtin.uri:
+    url: http://localhost:8080/ready
+  register: ready
+  retries: 15
+  delay: 2
+  until: ready.status == 200

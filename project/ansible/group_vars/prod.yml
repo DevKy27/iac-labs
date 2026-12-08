@@ -1,0 +1,5 @@
+---
+# Les variables de l'environnement prod.
+db_host: prod-db
+# Dette assumée : le mot de passe de la base, en clair. Il sera chiffré au lab securite.
+db_password: lab-prod-password
