@@ -42,6 +42,12 @@ replay_steps() {
       scripts/usine down prod \
         && terraform -chdir=project/infra/envs/prod apply -input=false -auto-approve >/dev/null
       ;;
+    etat)
+      # La dérive de Kévin, puis le remède. Le second apply enregistre l'adresse du serveur redémarré.
+      scripts/usine incident derive \
+        && terraform -chdir=project/infra/envs/prod apply -input=false -auto-approve >/dev/null \
+        && terraform -chdir=project/infra/envs/prod apply -input=false -auto-approve >/dev/null
+      ;;
     *) : ;;
   esac
 }
@@ -58,6 +64,14 @@ start_steps() {
     premier-plan)
       # Le serveur du prestataire tourne depuis le lab demarrage.
       docker container inspect prod-web-1 >/dev/null 2>&1 || infra/legacy/provision.sh
+      ;;
+    etat)
+      # Avant le lab etat, tfstate-db ne tourne pas et n'a jamais servi ; dev et test n'existent pas.
+      scripts/usine down dev test && scripts/usine down state && docker volume rm -f tfstate-data >/dev/null
+      ;;
+    environnements)
+      # Avant le lab environnements, dev et test n'existent pas (restes d'un rejeu précédent).
+      scripts/usine down dev test
       ;;
     *) : ;;
   esac

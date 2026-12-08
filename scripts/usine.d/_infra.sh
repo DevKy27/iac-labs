@@ -86,10 +86,23 @@ env_volumes() {
 }
 
 # Noms des conteneurs, réseaux et volumes Docker que le state de l'environnement connaît (rien s'il n'y a pas de state).
+# Un objet du même nom mais d'un autre identifiant n'est pas celui du state (un state périmé, celui d'un autre
+# clone) : son nom n'est pas rendu, l'objet sera traité comme un reste.
 state_names() {
+  local type name id live
   env_tf "$1" show -json -no-color 2>/dev/null \
     | jq -r '[.. | objects | select(has("type") and has("values"))
-              | select(.type | test("^docker_(container|network|volume)$")) | .values.name] | .[]' 2>/dev/null || true
+              | select(.type | test("^docker_(container|network|volume)$"))
+              | "\(.type) \(.values.name) \(.values.id)"] | .[]' 2>/dev/null \
+    | while read -r type name id; do
+      case "$type" in
+        docker_container) live="$(docker container inspect -f '{{.Id}}' "$name" 2>/dev/null || true)" ;;
+        docker_network) live="$(docker network inspect -f '{{.Id}}' "$name" 2>/dev/null || true)" ;;
+        *) live="$id" ;;
+      esac
+      [[ -z "$live" || "$live" == "$id" ]] && echo "$name"
+    done
+  return 0
 }
 
 # Détache le devcontainer des réseaux de l'environnement : un réseau où il est rattaché ne se supprime pas.

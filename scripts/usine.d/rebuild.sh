@@ -23,6 +23,15 @@ rebuild_env() {
     info "le state de $env est dans tfstate-db : usine up state"
     usine up state >/dev/null || die "tfstate-db ne démarre pas : usine up state pour voir pourquoi."
   fi
+  if env_uses_pg "$env" && [[ -s "$ENVS_DIR/$env/terraform.tfstate" ]]; then
+    # Un state local d'avant le lab etat (resté après « lab catchup ») décrit ce qui tourne : il part dans
+    # tfstate-db, puis quitte le poste (il contient le mot de passe de la base).
+    info "state local trouvé : terraform init -migrate-state, vers tfstate-db…"
+    tf_step "terraform init -migrate-state" 8 env_tf "$env" init -migrate-state -force-copy -input=false -no-color \
+      >/dev/null || return 1
+    rm -f "$ENVS_DIR/$env/terraform.tfstate" "$ENVS_DIR/$env/terraform.tfstate.backup"
+    ok "state local versé dans tfstate-db, puis supprimé du poste"
+  fi
   info "terraform init…"
   tf_step "terraform init" 8 env_tf "$env" init -input=false -no-color >/dev/null || return 1
   removed="$(remove_orphans "$env")"

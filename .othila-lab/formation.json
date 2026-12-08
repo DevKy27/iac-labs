@@ -20,6 +20,19 @@
         "variables",
         "dependances"
       ]
+    },
+    {
+      "title": "J2 matin",
+      "labs": [
+        "etat"
+      ]
+    },
+    {
+      "title": "J2 après-midi",
+      "labs": [
+        "environnements",
+        "controle"
+      ]
     }
   ]
 }
