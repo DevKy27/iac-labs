@@ -16,12 +16,11 @@
   "hostRequirements": { "cpus": 4, "memory": "8gb" },
   "customizations": {
     "vscode": {
-      // Quatre extensions, pas une de plus : chacune se télécharge à la première ouverture (ADR-0007).
+      // Trois extensions, pas une de plus : chacune se télécharge à la première ouverture (ADR-0007).
       // Le signe moins refuse celle qu'ajoute la feature docker-outside-of-docker de l'image.
       "extensions": [
         "redhat.vscode-yaml",
         "hashicorp.terraform",
-        "redhat.ansible",
         "timonwong.shellcheck",
         "-ms-azuretools.vscode-containers"
       ]

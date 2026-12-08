@@ -1,7 +1,7 @@
 # Avant le cours : trois étapes, puis une ligne à envoyer
 
-**À faire chez toi, avant mardi 8 décembre à 20 h.** Compte 30 à 45 minutes, dont une bonne partie de
-téléchargement pendant laquelle tu n'as rien à faire : **environ 1,2 Go en tout**. Fais-le sur une bonne
+**À faire chez toi, ce soir ou demain avant 9 h.** Compte 30 à 45 minutes, dont une bonne partie de
+téléchargement pendant laquelle tu n'as rien à faire : **environ 1 Go en tout**. Fais-le sur une bonne
 connexion. Le mercredi matin, le réseau de la salle ne suffira pas pour tout le monde à la fois.
 
 Il te faut un ordinateur dont tu es administrateur, avec **8 Go de mémoire** et **15 Go de disque libres**, et un
@@ -33,8 +33,8 @@ code .
 ```
 
 VS Code propose **« Reopen in Container »** : accepte (sinon `F1`, puis *Dev Containers: Reopen in Container*).
-La première fois, il télécharge environ 800 Mo : l'environnement du cours (360 Mo), le serveur de VS Code et
-quatre extensions. Rien n'est construit sur ton poste. Les ouvertures suivantes prennent quelques secondes.
+La première fois, il télécharge environ 650 Mo : l'environnement du cours (360 Mo), le serveur de VS Code et
+trois extensions. Rien n'est construit sur ton poste. Les ouvertures suivantes prennent quelques secondes.
 
 **Tu dois voir** : en bas à gauche, « Dev Container: iac-labs ». Dans un terminal de VS Code
 (*Terminal > Nouveau terminal*), `usine help` affiche la liste des commandes.
@@ -55,16 +55,16 @@ regarder, `✗` bloquant, avec le geste à faire en dessous).
 **Tu dois voir** : « Résultat : poste prêt », puis une ligne qui commence par `iac-labs |`.
 Deux `⚠` sont normaux à ce stade : GitHub et l'identité Git se règlent le mercredi matin.
 
-## La ligne à envoyer, avant mardi 20 h
+## La ligne à envoyer, dès que tu l'as
 
 Copie **la dernière ligne** de `usine doctor`, celle qui commence par `iac-labs |`, et envoie-la au formateur
 en réponse au message qui t'a transmis ce document. Par exemple :
 
 ```text
-iac-labs | PRÊT | Windows-WSL2 amd64 | Docker 29.10.1, 3,8 Go | images 4/4 | 0 ✗ 2 ⚠ | dépôt 3f2a1bc | 2026-12-07 19:42 UTC
+iac-labs | PRÊT | Windows-WSL2 amd64 | Docker 29.10.1, 3,8 Go | images 4/4 | 0 ✗ 2 ⚠ | dépôt 3f2a1bc | 2026-12-08 21:42 UTC
 ```
 
-Envoie-la **même si elle dit NON PRÊT** : c'est ce qui permet de t'aider mardi soir plutôt que mercredi en salle.
+Envoie-la **même si elle dit NON PRÊT** : je saurai qui aider en premier mercredi matin.
 
 ## Si ça bloque
 
