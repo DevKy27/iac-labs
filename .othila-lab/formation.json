@@ -1,0 +1,25 @@
+{
+  "id": "iac",
+  "title": "Infrastructure as Code : Terraform et Ansible",
+  "lab": "0.19.0",
+  "reference": {
+    "remote": "upstream",
+    "branch": "main"
+  },
+  "seances": [
+    {
+      "title": "J1 matin",
+      "labs": [
+        "demarrage",
+        "premier-plan"
+      ]
+    },
+    {
+      "title": "J1 après-midi",
+      "labs": [
+        "variables",
+        "dependances"
+      ]
+    }
+  ]
+}

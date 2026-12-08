@@ -106,7 +106,7 @@ system="$(host_system)"
 mem_mb=$((docker_mem / 1024 / 1024))
 mem_txt="$(awk -v m="$mem_mb" 'BEGIN { printf "%.1f", m / 1024 }' | tr . ,) Go"
 docker_txt="Docker $docker_version, $mem_txt"
-# Mesuré au spike : les trois environnements et tfstate-db tiennent largement dans 4 Go (voir RECON).
+# Mesuré : les trois environnements et tfstate-db tiennent en moins de 250 Mo ; 4 Go laissent de la marge.
 if [[ "$mem_mb" -lt "$MEM_MIN_MB" ]]; then
   bad "Mémoire allouée à Docker : $mem_txt — il en faut au moins 4 Go"
   hint "macOS : Docker Desktop > Settings > Resources > Memory"
