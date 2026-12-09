@@ -1,0 +1,14 @@
+---
+# Premier playbook (lab ansible) : sur les serveurs de dev, un utilisateur, puis une bannière.
+#   ansible-playbook premier.yml --syntax-check     la forme, sans rien lancer
+#   ansible-playbook premier.yml                    le passage
+- name: Préparer les serveurs de dev
+  hosts: dev
+  become: true
+  tasks:
+    # Étape utilisateur : le module qui gère les comptes Unix, et ses arguments (ansible-doc <module>).
+    - name: Utilisateur applicatif
+      # À compléter : le module, puis ses arguments, indentés dessous.
+
+    # Étape banniere : retire le « # » de la ligne suivante, puis complète la tâche.
+    # - name: Bannière de la page d'attente

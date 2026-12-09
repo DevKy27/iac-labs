@@ -9,7 +9,7 @@ montre alors que de vrais changements.
   terraform fmt -check -recursive project/infra ; echo $?     0 : rien à reformater
   terraform fmt -recursive project/infra                       reformate
 Puis lis le plan en JSON : combien de ressources docker_container y vois-tu ?
-  terraform -chdir=project/infra/envs/prod plan -out=p.tfplan ; terraform -chdir=project/infra/envs/prod show -json p.tfplan | jq '.resource_changes | length'
+  terraform -chdir=project/infra/envs/prod plan -out=p.tfplan ; terraform -chdir=project/infra/envs/prod show -json p.tfplan | jq '[.resource_changes[] | select(.type == "docker_container")] | length'
   rm project/infra/envs/prod/p.tfplan
 
 À expliquer (npx lab submit premier-plan bonus-fmt) : à quoi sert un format imposé par l'outil, dans une équipe ?`;

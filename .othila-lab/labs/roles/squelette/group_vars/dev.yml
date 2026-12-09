@@ -1,0 +1,5 @@
+---
+# Les variables de l'environnement dev (fourni). Étape group-vars : écris test.yml et prod.yml sur ce modèle.
+db_host: dev-db
+# Dette assumée : le mot de passe de la base, en clair. Il sera chiffré au lab securite.
+db_password: lab-dev-password

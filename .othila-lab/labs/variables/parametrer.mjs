@@ -15,6 +15,9 @@ export const instructions = `Dans ${envPath()} :
   - terraform.tfvars : web_count = 2.
 Puis terraform plan : lis-le avant d'appliquer. prod-web-1 change d'adresse dans le code (docker_container.web
 devient docker_container.web["prod-web-1"]) : Terraform le détruit et le recrée. Puis terraform apply.
+S'il échoue sur « Conflict. The container name "/prod-web-1" is already in use » : pour Terraform, l'ancien et le
+nouveau prod-web-1 sont deux objets sans lien, il les traite en même temps, et le nouveau arrive avant le départ
+de l'ancien. Relance terraform apply : l'ancien est parti, le nouveau se crée.
 
 À expliquer (npx lab submit variables parametrer) : pourquoi le passage à for_each fait-il détruire puis recréer prod-web-1, alors que rien n'a changé pour lui ?`;
 

@@ -1,0 +1,10 @@
+---
+# Les valeurs par défaut du rôle reservations : les plus faibles de toutes. group_vars/ les remplace, environnement
+# par environnement. Reprises des vars: de deploy.yml.
+app_commit: "{{ lookup('ansible.builtin.pipe', 'git -C ' ~ playbook_dir ~ ' log -1 --format=%H -- ../../app') }}"
+app_version: "1.0.0"
+build_archive: "/tmp/reservations-{{ app_commit }}.tgz"
+db_name: reservations
+db_user: reservations
+log_level: info
+# La base (db_host) et son mot de passe sont propres à chaque environnement : group_vars/<env>.yml.

@@ -1,6 +1,6 @@
 import { assert } from '@othila-academy/lab';
 import { inspect, requireDocker } from '../../shared/docker.mjs';
-import { containersIn, envPath, requireNoChanges, resources } from '../../shared/terraform.mjs';
+import { containersIn, envPath, outputs, requireNoChanges, resources } from '../../shared/terraform.mjs';
 import { networksOf } from '../../shared/serveurs.mjs';
 import { avecIndice } from '../../shared/indice.mjs';
 
@@ -10,7 +10,8 @@ export const instructions = `Dans ${envPath()} :
   - un second réseau : resource "docker_network" "back", nommé prod-back, avec internal = true (aucune sortie
     vers l'extérieur) ;
   - chaque serveur web est relié aux deux réseaux : un second bloc networks_advanced, vers back.
-terraform plan : qu'arrive-t-il aux serveurs ? Puis terraform apply.
+terraform plan : qu'arrive-t-il aux serveurs ? Puis terraform apply, et terraform output servers : chaque adresse
+doit rester celle du serveur sur prod-front.
   docker inspect prod-web-1 --format '{{json .NetworkSettings.Networks}}' | jq 'keys'
 
 À expliquer (npx lab submit dependances reseaux) : que change internal = true pour un réseau Docker, et quel est son équivalent sur un cloud ?`;
@@ -43,6 +44,18 @@ export const checks = avecIndice('dependances', 'reseaux', [
       for (const name of names) {
         const nets = networksOf(await inspect(name));
         assert(nets.includes('prod-front') && nets.includes('prod-back'), `Attendu : ${name} sur prod-front et prod-back. Constaté : ${nets.join(', ') || 'aucun réseau'}.`);
+      }
+    }
+  },
+  {
+    id: 'sortie-sur-front',
+    label: 'la sortie servers donne toujours l’adresse de chaque serveur sur prod-front',
+    passesOnStart: true,
+    run: async () => {
+      const value = (await outputs()).servers?.value ?? {};
+      for (const name of containersIn(await resources()).filter((n) => /^prod-web-/.test(n))) {
+        const ip = (await inspect(name))?.NetworkSettings?.Networks?.['prod-front']?.IPAddress;
+        assert(ip && value[name] === ip, `Attendu : pour ${name}, son adresse sur prod-front (${ip ?? 'aucune'}). Constaté : ${value[name] ?? 'absent de la sortie'}. network_data a maintenant deux entrées : la sortie doit filtrer celle du réseau front (lab variables, étape sorties).`);
       }
     }
   },

@@ -1,0 +1,5 @@
+---
+# Les tâches du rôle reservations (lab roles, étape role).
+# Colle ici les tâches de deploy.yml, sans les modifier, de « Utilisateur applicatif » à « Le service est prêt
+# (base joignable) ». Dans un rôle, les tâches forment une simple liste : pas de « tasks: », et chaque « - name: »
+# commence en colonne 1 (retire quatre espaces à chaque ligne collée).

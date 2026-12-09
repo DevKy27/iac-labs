@@ -1,0 +1,6 @@
+# Les groupes de l'inventaire (lab ansible, étape inventaire).
+# terraform.sh, à côté, crée un groupe par environnement (dev, test, prod), rempli par Terraform. Ici, on les
+# regroupe : le groupe web contient les trois environnements. Aucun nom de serveur, aucune adresse.
+web:
+  children:
+    # À compléter : un enfant par environnement, un par ligne, sous la forme « dev: » (rien après les deux-points).

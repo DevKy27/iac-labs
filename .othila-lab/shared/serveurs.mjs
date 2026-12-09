@@ -48,3 +48,11 @@ export async function prestataireServers() {
   }
   return found;
 }
+
+// La page d'attente : « <serveur> : serveur nu… », puis la bannière si le fichier existe.
+export async function banner(env) {
+  await attach();
+  const r = await get(`http://${env}-lb/`);
+  assert(r.ok, `Attendu : ${env}-lb répond. Constaté : ${seen(r)}. usine attach, puis relance.`);
+  return r.body.split('\n').slice(1).join('\n').trim();
+}

@@ -1,0 +1,6 @@
+---
+# Réglages d'ansible-lint (fourni, lab roles), lus depuis project/ansible/ (usine verify, et le pipeline au module
+# CI/CD). Le rôle reservations garde des noms de variables courts (db_host, log_level), partagés avec group_vars/ :
+# la règle qui exige le préfixe reservations_ est écartée, en connaissance de cause.
+skip_list:
+  - var-naming[no-role-prefix]

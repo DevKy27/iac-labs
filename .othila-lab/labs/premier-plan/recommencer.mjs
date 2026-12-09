@@ -14,6 +14,7 @@ puis lance terraform destroy dans ce dossier :
   usine down prod        lis ce qu'il détruit : le symbole - veut dire « détruire »
   docker ps -a           plus rien de prod
   terraform apply
+  usine attach                     usine down a détaché le devcontainer : rattache-le au nouveau prod-front
   curl http://prod-web-1:8080/     même page, même nom
 Terraform garde la version précédente du state dans terraform.tfstate.backup : après destroy puis apply, elle
 est vide. Relance le script du prestataire, par curiosité : que dit-il maintenant ? Puis nettoie ce qu'il a
